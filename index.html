@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Save, scale, and cook from your personal recipe collection. Works offline." />
+  <meta name="theme-color" content="#0c0a09" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Recipe Box" />
+  <title>Recipe Box</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="app">
+
+    <!-- ══ HEADER ════════════════════════════════════════════════════════ -->
+    <header class="app-header" id="app-header">
+      <div class="header-brand">
+        <span class="brand-icon" aria-hidden="true">🍽</span>
+        <span class="brand-name">Recipe Box</span>
+      </div>
+      <div class="search-wrap" id="search-wrap">
+        <label for="search-input" class="sr-only">Search recipes</label>
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search by name or ingredient…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+      <button class="btn-icon btn-add-recipe" id="btn-add-recipe" aria-label="Add new recipe" title="Add recipe">
+        <span aria-hidden="true">＋</span>
+      </button>
+    </header>
+
+    <!-- ══ FILTER CHIPS ══════════════════════════════════════════════════ -->
+    <div class="filter-bar" id="filter-bar" role="group" aria-label="Filter recipes">
+      <!-- chips injected by JS -->
+    </div>
+
+    <!-- ══ VIEW: HOME ════════════════════════════════════════════════════ -->
+    <main class="view" id="view-home">
+      <div class="recipe-grid" id="recipe-grid" role="list">
+        <!-- recipe cards injected by JS -->
+      </div>
+      <div class="empty-state hidden" id="empty-state">
+        <p class="empty-icon" aria-hidden="true">🥘</p>
+        <h2>No recipes yet</h2>
+        <p>Add your first recipe to get started.</p>
+        <button class="btn btn-primary" id="btn-empty-add">Add Recipe</button>
+      </div>
+    </main>
+
+    <!-- ══ VIEW: RECIPE DETAIL ════════════════════════════════════════════ -->
+    <section class="view hidden" id="view-detail" aria-label="Recipe detail">
+
+      <div class="detail-nav">
+        <button class="btn-back" id="btn-back" aria-label="Back to recipes">
+          <span aria-hidden="true">←</span> Back
+        </button>
+        <div class="detail-actions">
+          <button class="btn-icon btn-heart" id="btn-favorite" aria-label="Add to favorites" aria-pressed="false">🤍</button>
+          <button class="btn btn-secondary btn-sm" id="btn-edit-recipe">Edit</button>
+          <button class="btn btn-danger btn-sm" id="btn-delete-recipe">Delete</button>
+        </div>
+      </div>
+
+      <!-- Hero photo / fallback -->
+      <div class="detail-hero" id="detail-hero">
+        <img class="detail-photo hidden" id="detail-photo" alt="" loading="lazy" />
+        <div class="detail-photo-fallback" id="detail-photo-fallback" aria-hidden="true"></div>
+      </div>
+
+      <div class="detail-body">
+
+        <!-- Title + meta -->
+        <div class="detail-header" id="detail-header">
+          <span class="category-chip" id="detail-category"></span>
+          <h1 class="detail-title" id="detail-title"></h1>
+          <div class="detail-meta">
+            <span class="meta-item" id="detail-servings-meta"></span>
+            <span class="meta-item" id="detail-cooktime-meta"></span>
+          </div>
+        </div>
+
+        <!-- ── Serving Adjuster ─────────────────────────────────────── -->
+        <section class="adjuster-section" aria-labelledby="adjuster-label">
+          <h2 class="section-title" id="adjuster-label">Servings</h2>
+          <div class="adjuster" id="serving-adjuster">
+            <button class="btn-round" id="btn-servings-dec" aria-label="Decrease servings">−</button>
+            <input
+              type="number"
+              id="input-servings"
+              class="servings-input"
+              min="1"
+              max="99"
+              aria-label="Number of servings"
+            />
+            <button class="btn-round" id="btn-servings-inc" aria-label="Increase servings">＋</button>
+          </div>
+        </section>
+
+        <!-- ── Ingredients ──────────────────────────────────────────── -->
+        <section class="ingredients-section" aria-labelledby="ingredients-label">
+          <h2 class="section-title" id="ingredients-label">Ingredients</h2>
+          <ul class="ingredient-list" id="ingredient-list">
+            <!-- items injected by ServingAdjuster.renderIngredients() -->
+          </ul>
+        </section>
+
+        <!-- ── Steps ────────────────────────────────────────────────── -->
+        <section class="steps-section" aria-labelledby="steps-label">
+          <h2 class="section-title" id="steps-label">Instructions</h2>
+          <ol class="steps-list" id="steps-list">
+            <!-- items injected by UI.renderDetail() -->
+          </ol>
+        </section>
+
+        <!-- ── Cook Timer ────────────────────────────────────────────── -->
+        <section class="timer-section" aria-labelledby="timer-label">
+          <h2 class="section-title" id="timer-label">Cook Timer</h2>
+          <div class="timer-ring-wrap">
+            <svg
+              id="timer-svg"
+              class="timer-svg"
+              viewBox="0 0 120 120"
+              aria-label="Timer progress ring"
+              role="img"
+            >
+              <!-- Track -->
+              <circle
+                id="timer-track"
+                cx="60" cy="60" r="52"
+                class="timer-track"
+              />
+              <!-- Progress arc (starts at 12 o'clock via transform) -->
+              <circle
+                id="timer-progress"
+                cx="60" cy="60" r="52"
+                class="timer-progress"
+                transform="rotate(-90 60 60)"
+              />
+              <!-- MM:SS label -->
+              <text
+                id="timer-display"
+                x="60" y="65"
+                class="timer-text"
+                text-anchor="middle"
+                dominant-baseline="middle"
+              >00:00</text>
+            </svg>
+          </div>
+
+          <div class="timer-controls">
+            <div class="timer-input-wrap">
+              <input
+                type="number"
+                id="timer-input"
+                class="timer-min-input"
+                min="1"
+                max="999"
+                aria-label="Timer minutes"
+              />
+              <span class="timer-unit">min</span>
+            </div>
+            <div class="timer-btns">
+              <button class="btn btn-primary" id="btn-timer-start">▶ Start</button>
+              <button class="btn btn-secondary hidden" id="btn-timer-pause">⏸ Pause</button>
+              <button class="btn btn-secondary" id="btn-timer-reset">↺ Reset</button>
+            </div>
+          </div>
+
+          <div class="timer-done hidden" id="timer-done" role="alert" aria-live="polite">
+            🔔 Done!
+          </div>
+        </section>
+
+      </div><!-- /detail-body -->
+    </section><!-- /view-detail -->
+
+    <!-- ══ VIEW: ADD / EDIT FORM ══════════════════════════════════════════ -->
+    <section class="view hidden" id="view-form" aria-label="Recipe form">
+
+      <div class="form-nav">
+        <button class="btn-back" id="btn-form-cancel" aria-label="Cancel and go back">
+          <span aria-hidden="true">←</span> Cancel
+        </button>
+        <h2 class="form-title" id="form-title">New Recipe</h2>
+      </div>
+
+      <div class="form-card">
+        <form id="recipe-form" novalidate>
+
+          <!-- Title -->
+          <div class="form-group">
+            <label class="form-label" for="f-title">Recipe Title <span class="required">*</span></label>
+            <input type="text" id="f-title" class="input-field" placeholder="e.g. Spaghetti Carbonara" maxlength="80" required />
+          </div>
+
+          <!-- Category + Servings row -->
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="f-category">Category <span class="required">*</span></label>
+              <select id="f-category" class="input-field" required>
+                <option value="">Choose…</option>
+                <option>Breakfast</option>
+                <option>Pasta</option>
+                <option>Soups</option>
+                <option>Salads</option>
+                <option>Mains</option>
+                <option>Desserts</option>
+                <option>Snacks</option>
+                <option>Drinks</option>
+                <option>Bread</option>
+                <option>Vegetarian</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-servings">Servings</label>
+              <input type="number" id="f-servings" class="input-field" value="2" min="1" max="99" />
+            </div>
+          </div>
+
+          <!-- Cook Time + Photo URL row -->
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="f-cooktime">Cook Time (min)</label>
+              <input type="number" id="f-cooktime" class="input-field" value="30" min="1" max="9999" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-photo">Photo URL <span class="optional">(optional)</span></label>
+              <input type="url" id="f-photo" class="input-field" placeholder="https://…" />
+            </div>
+          </div>
+
+          <!-- ── Ingredients Builder ─────────────────────────────── -->
+          <fieldset class="builder-fieldset" id="ingredients-fieldset">
+            <legend class="builder-legend">Ingredients <span class="required">*</span></legend>
+            <div class="builder-header">
+              <span class="col-label col-qty">Qty</span>
+              <span class="col-label col-unit">Unit</span>
+              <span class="col-label col-name">Ingredient</span>
+            </div>
+            <div id="ingredients-list-builder">
+              <!-- rows injected by FormBuilder -->
+            </div>
+            <button type="button" class="btn btn-ghost btn-add-row" id="btn-add-ingredient">
+              + Add Ingredient
+            </button>
+          </fieldset>
+
+          <!-- ── Steps Builder ──────────────────────────────────── -->
+          <fieldset class="builder-fieldset" id="steps-fieldset">
+            <legend class="builder-legend">Steps <span class="required">*</span></legend>
+            <div id="steps-list-builder">
+              <!-- rows injected by FormBuilder -->
+            </div>
+            <button type="button" class="btn btn-ghost btn-add-row" id="btn-add-step">
+              + Add Step
+            </button>
+          </fieldset>
+
+          <!-- Validation errors -->
+          <div class="form-errors hidden" id="form-errors" role="alert" aria-live="polite"></div>
+
+          <button type="submit" class="btn btn-primary btn-full" id="btn-save-recipe">
+            Save Recipe
+          </button>
+
+        </form>
+      </div>
+
+    </section><!-- /view-form -->
+
+  </div><!-- /#app -->
+
+  <!-- ══ INSTALL BANNER ════════════════════════════════════════════════ -->
+  <div class="install-banner hidden" id="install-banner" role="complementary" aria-label="Install app">
+    <span class="install-icon" aria-hidden="true">📲</span>
+    <span class="install-text">Add Recipe Box to your home screen</span>
+    <button class="btn btn-primary btn-sm" id="btn-install">Install</button>
+    <button class="btn-icon btn-dismiss" id="btn-dismiss-install" aria-label="Dismiss install prompt">×</button>
+  </div>
+
+  <!-- ══ DELETE CONFIRM MODAL ══════════════════════════════════════════ -->
+  <div class="modal-overlay hidden" id="modal-delete" role="dialog" aria-modal="true" aria-labelledby="modal-delete-title">
+    <div class="modal">
+      <h3 class="modal-title" id="modal-delete-title">Delete Recipe?</h3>
+      <p class="modal-body">This cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btn-cancel-delete">Cancel</button>
+        <button class="btn btn-danger" id="btn-confirm-delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
